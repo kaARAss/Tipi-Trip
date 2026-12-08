@@ -1,0 +1,2 @@
+/* Preserve authored line breaks only on text sourced from the CMS. */
+#root .cms-preserve-whitespace{white-space:pre-wrap!important;overflow-wrap:anywhere}
