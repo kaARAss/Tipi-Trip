@@ -1,4 +1,4 @@
-import {buildServiceFiles, servicePages} from './service-pages.js?v=1';
+import {buildServiceFiles, servicePages} from './service-pages.js?v=2';
 import {removedMedia} from './media-cleanup.js?v=1';
 export const repo={owner:'kaARAss',name:'Tipi-Trip',branch:'main'};
 export const clone=v=>structuredClone(v);

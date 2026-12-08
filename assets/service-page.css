@@ -3,3 +3,6 @@
 /* The certificate is a document: show its complete text instead of cropping it. */
 .sp-page[data-service="sertifikaty"] .sp-hero-image{aspect-ratio:1624/1166;background:#657d52}
 .sp-page[data-service="sertifikaty"] .sp-hero-image img{object-fit:contain;transform:none}
+
+/* CMS values are plain text: preserve authored newlines and spaces. */
+.sp-preserve-whitespace,.sp-hero-copy h1,.sp-lead,.sp-price,.sp-breadcrumbs [aria-current],.sp-detail-aside,.sp-event-copy h3,.sp-event-copy li,.sp-other-links a span:first-child,.sp-footer p{white-space:pre-wrap;overflow-wrap:anywhere}

@@ -1,4 +1,4 @@
-import {servicePages,renderServiceBody,pageInfo} from './service-pages.js?v=1';
+import {servicePages,renderServiceBody,pageInfo} from './service-pages.js?v=2';
 const page=servicePages.find(p=>p.slug===document.body.dataset.service);
 let cleanup=()=>{};
 function activate(){

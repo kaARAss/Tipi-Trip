@@ -10,6 +10,11 @@ if(isAdmin){location.replace(new URL('admin.html',base));}else{
   const response=await fetch(new URL('site-content.json',base),{cache:'no-store'});if(!response.ok)throw new Error('Не удалось загрузить контент сайта');data=await response.json();
  }
  window.TipiCMSData=data;
+ // Keep edits made while the preview is still loading; its runtime is not listening yet.
+ let pendingUpdate=null;
+ const queueUpdate=e=>{if(e.origin===location.origin&&e.source===parent&&e.data?.type==='tipi:update')pendingUpdate=e.data.data;};
+ if(preview)addEventListener('message',queueUpdate);
  await import('./site-cms-entry.js?v=service-pages-1');
- const {start}=await import('./content-runtime.js?v=3');start({preview});
+ const {start}=await import('./content-runtime.js?v=4');start({preview});
+ if(preview){removeEventListener('message',queueUpdate);if(pendingUpdate)window.TipiCMSApply(pendingUpdate);}
 }

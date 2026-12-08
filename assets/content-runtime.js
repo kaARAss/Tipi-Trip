@@ -1,12 +1,17 @@
 import {applyCover} from './media-framing.js?v=2';
 /* Non-destructive bindings for public media framing and remaining interface labels. */
 export function start({preview=false}={}){
- const originals=new WeakMap(),lastApplied=new WeakMap();let scheduled=false,editMode=false;
+ const originals=new WeakMap(),lastApplied=new WeakMap();let scheduled=false,editMode=false,preservedTextElements=new Set();
  function cropFor(path){const c=window.TipiCMSData.crops?.[path];return c?.[innerWidth<=760?'mobile':'desktop']||c?.desktop||{x:50,y:50,zoom:1};}
  function paths(){const out=[];const walk=(v,path)=>{if(typeof v==='string'&&/\.(svg|png|jpe?g|webp|avif|gif|mp4|webm|mov|m4v)(?:[?#]|$)/i.test(v))out.push([path,v]);else if(v&&typeof v==='object')for(const[k,x]of Object.entries(v))walk(x,path?path+'.'+k:k);};walk(window.TipiCMSData.site,'site');walk(window.TipiCMSData.galleries,'galleries');walk(window.TipiCMSData.media,'media');return out;}
  function apply(){
   scheduled=false;const data=window.TipiCMSData;if(!data)return;
   const mediaPaths=paths();
+  // Preserve only multiline values coming from the CMS, not indentation in unrelated markup.
+  const multiline=new Set();
+  const collect=value=>{if(typeof value==='string'&&/[\r\n]/.test(value)&&value.trim())multiline.add(value.trim());else if(value&&typeof value==='object')Object.values(value).forEach(collect);};
+  collect(data.site);collect(data.details);collect(data.faq);collect(data.labels);
+  const preserve=new Set();
   const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement?.closest('script,style,noscript,textarea,input')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
   let node;while(node=walker.nextNode()){
    if(!originals.has(node))originals.set(node,node.nodeValue);
@@ -16,7 +21,11 @@ export function start({preview=false}={}){
    const next=replacement!==undefined?original.replace(trimmed,replacement):original;
    if(node.nodeValue!==next)node.nodeValue=next;
    lastApplied.set(node,next);
+   if(multiline.has(next.trim())&&node.parentElement)preserve.add(node.parentElement);
   }
+  for(const el of preservedTextElements)if(!preserve.has(el))el.classList.remove('cms-preserve-whitespace');
+  for(const el of preserve)el.classList.add('cms-preserve-whitespace');
+  preservedTextElements=preserve;
   document.querySelectorAll('img,video').forEach(el=>{
    let path=el.dataset.cmsPath;
    const src=el.dataset.cmsSrc||el.getAttribute('src')||el.querySelector('source')?.getAttribute('src')||'';
