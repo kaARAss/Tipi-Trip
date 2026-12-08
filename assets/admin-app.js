@@ -1,5 +1,5 @@
 import {frameDefinition,cropWindow,applyCover} from './media-framing.js?v=2';
-import {repo,clone,get,set,validate,b64,from64,request,readFile,commitFiles,draft,blob64} from './admin-io.js?v=service-pages-1';
+import {repo,clone,get,set,validate,b64,from64,request,readFile,commitFiles,draft,blob64} from './admin-io.js?v=multiline-1';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const state={token:'',data:null,baseSha:null,uploads:new Map(),urls:new Map(),section:'home',card:0,mode:'desktop',cropPath:null,busy:false,vault:null,vaultSha:null,pick:false,previewRoute:'services',dirty:false};
 let draftTimer,previewTimer,toastTimer,queue=Promise.resolve(),uploadTarget=null;
@@ -19,7 +19,7 @@ function usedPaths(data){const found=new Set();const walk=v=>{if(typeof v==='str
 async function saveDraft(notify=true){if(!state.data)return;if(!state.dirty){if(notify)toast('Новых изменений нет.');return;}try{validate(state.data);const data=clone(state.data),baseSha=state.baseSha;const used=usedPaths(data);const files=[...state.uploads].filter(([p])=>used.has(p));queue=queue.catch(()=>{}).then(()=>draft('write',{data,baseSha,files,savedAt:Date.now()}));await queue;$('#draft-status').textContent=state.dirty?'Черновик сохранён':'На сайте';if(notify)toast('Черновик и файлы сохранены в этом браузере. Для сайта нажмите «Опубликовать».');}catch(e){toast('Не удалось сохранить черновик: '+e.message,true);}}
 const names={title:'Заголовок',description:'Описание',desc:'Краткое описание',price:'Стоимость',subtitle:'Подзаголовок',text:'Текст',badge:'Подпись',kicker:'Верхняя подпись',sub:'Описание раздела',phone:'Телефон',brandName:'Название',telegram:'Telegram',vk:'ВКонтакте',max:'MAX',address:'Адрес',hours:'Время работы',mapEmbed:'Ссылка на встроенную карту',mapLink:'Ссылка на карту',maxName:'Имя в MAX',maxPhone:'Телефон в MAX',intro:'Вступление',outro:'Заключение',forTitle:'Заголовок списка',place:'Местоположение',car:'На машине',train:'На электричке',toplabel:'Верхняя подпись',heroKicker:'Подпись главного экрана'};
 function field(path,label,type='auto'){
- const value=get(state.data,path);const long=type==='textarea'||(type==='auto'&&(String(value).length>110||String(value).includes('\n')));
+ const value=get(state.data,path);const long=type==='textarea'||(type==='auto'&&(/(?:^|\.)(?:text|description|desc|intro|outro|sub)$/.test(path)||String(value).length>110||String(value).includes('\n')));
  const control=el(long?'textarea':'input',{dataset:{path},'aria-label':label});if(!long)control.type='text';control.value=value??'';
  if(long)control.rows=Math.min(10,Math.max(3,String(value||'').split('\n').length));
  return el('label',{class:'field'},el('span',{},label),control);
